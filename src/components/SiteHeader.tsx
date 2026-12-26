@@ -75,6 +75,7 @@ export function SiteHeader({
                 <a className="header-call" href={`tel:${shop.phoneTel}`}>
                   Call
                 </a>
+                <Link href="/orders">Orders</Link>
                 <BagLink />
                 <a
                   className="header-whatsapp"

@@ -1,7 +1,21 @@
 import { revalidatePath } from "next/cache";
-import { createOrder } from "@/lib/orders";
+import { createOrder, lookupCustomerOrder } from "@/lib/orders";
 import { publicJson, publicOptions } from "@/lib/public-api";
 import type { CheckItemInput } from "@/lib/bag-check";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const result = await lookupCustomerOrder(
+    url.searchParams.get("number") ?? "",
+    url.searchParams.get("phone") ?? "",
+  );
+
+  if ("error" in result) {
+    return publicJson({ error: result.error }, 404);
+  }
+
+  return publicJson({ order: result.order });
+}
 
 export async function POST(request: Request) {
   let body: { items?: unknown; customer?: unknown };

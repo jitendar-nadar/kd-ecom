@@ -13,6 +13,8 @@ import {
   type BagItem,
   type CustomerDetails,
 } from "@/lib/bag";
+import { shopOpenState } from "@/lib/hours";
+import { rememberOrder } from "@/lib/order-store";
 import {
   bagOrderMessage,
   deliveryFeeFor,
@@ -66,6 +68,7 @@ export function BagCheckout() {
   const itemsTotal = useMemo(() => bagTotal(items), [items]);
   const fee = deliveryFeeFor(customer.fulfillment);
   const total = orderTotal(itemsTotal, customer.fulfillment);
+  const hours = shopOpenState();
 
   function updateCustomer(patch: Partial<CustomerDetails>) {
     setCustomer((current) => ({ ...current, ...patch }));
@@ -93,6 +96,10 @@ export function BagCheckout() {
     }
     if (items.length === 0) {
       setError("Add products to the bag before sending the order.");
+      return;
+    }
+    if (!hours.open) {
+      setError(hours.closedMessage);
       return;
     }
 
@@ -185,7 +192,23 @@ export function BagCheckout() {
           saved.order.number,
         ),
       );
-      window.open(href, "_blank", "noopener,noreferrer");
+      const opened = window.open(href, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        await fetch("/api/orders/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ number: saved.order.number, phone }),
+        });
+        setError(
+          `WhatsApp did not open. Order ${saved.order.number} was cancelled so stock stays available. Allow pop-ups and try again.`,
+        );
+        return;
+      }
+      rememberOrder({
+        number: saved.order.number,
+        phone,
+        createdAt: new Date().toISOString(),
+      });
       clearBag();
       setOrderNumber(saved.order.number);
       setPriceReview(false);
@@ -215,11 +238,15 @@ export function BagCheckout() {
         <p className="lede">
           {orderNumber ? `Order ${orderNumber} is saved for the shop. ` : ""}
           Send the message to confirm it with the shop. The bag is cleared on this device.
-          Hours: {shop.hours}.
+          Hours: {shop.hours}. You can check the order status later with the order number
+          and mobile number.
         </p>
         <p className="not-found-actions">
           <Link className="btn" href="/">
             Browse products
+          </Link>
+          <Link className="btn ghost" href="/orders">
+            Check order status
           </Link>
         </p>
       </div>
@@ -322,6 +349,7 @@ export function BagCheckout() {
         <p className="lede">
           Pickup in {shop.place}. Delivery in {shop.deliveryArea} is {formatPrice(shop.deliveryFee)}.
           Hours: {shop.hours}.
+          {hours.open ? "" : ` ${hours.closedMessage}`}
         </p>
         <form
           className="stack-form"
@@ -387,8 +415,14 @@ export function BagCheckout() {
           </label>
           {error ? <p className="form-error">{error}</p> : null}
           {notice ? <p className="bag-notice">{notice}</p> : null}
-          <button className="btn whatsapp" type="submit" disabled={checking}>
-            {checking ? "Checking bag…" : priceReview ? "Send updated order" : "Check bag and send"}
+          <button className="btn whatsapp" type="submit" disabled={checking || !hours.open}>
+            {checking
+              ? "Checking bag…"
+              : !hours.open
+                ? "Shop is closed"
+                : priceReview
+                  ? "Send updated order"
+                  : "Check bag and send"}
           </button>
         </form>
       </section>

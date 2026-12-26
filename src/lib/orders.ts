@@ -6,6 +6,7 @@ import {
   getProduct,
   shadeQuantity,
 } from "@/lib/products";
+import { shopOpenState } from "@/lib/hours";
 import { deliveryFeeFor, orderTotal } from "@/lib/shop";
 
 export const orderStatuses = [
@@ -44,13 +45,28 @@ export type Order = {
   itemsTotal: number;
   deliveryFee: number;
   total: number;
-  stockDeducted: boolean;
+  stockDeducted?: boolean;
   createdAt: string;
   updatedAt: string;
 };
 
 export function isOrderStatus(value: string): value is OrderStatus {
   return (orderStatuses as readonly string[]).includes(value);
+}
+
+export function orderHoldsStock(order: Pick<Order, "status" | "stockDeducted">) {
+  if (typeof order.stockDeducted === "boolean") return order.stockDeducted;
+  return order.status !== "cancelled" && order.status !== "returned";
+}
+
+export function orderStockNote(order: Pick<Order, "status" | "stockDeducted">) {
+  if (orderHoldsStock(order)) {
+    return "Stock is held for this order.";
+  }
+  if (order.status === "pending") {
+    return "Stock is not held yet. Confirming this order reduces stock.";
+  }
+  return "Stock is not held for this order.";
 }
 
 export function orderStatusLabel(status: OrderStatus) {
@@ -77,6 +93,59 @@ export async function readOrders(): Promise<Order[]> {
 export async function getOrder(id: string) {
   const db = await getDb();
   return db.collection<Order>("orders").findOne({ id });
+}
+
+export async function getOrderByNumber(number: string) {
+  const db = await getDb();
+  return db.collection<Order>("orders").findOne({ number });
+}
+
+export function publicOrder(order: Order) {
+  return {
+    id: order.id,
+    number: order.number,
+    status: order.status,
+    statusLabel: orderStatusLabel(order.status),
+    items: order.items,
+    itemsTotal: order.itemsTotal,
+    deliveryFee: order.deliveryFee,
+    total: order.total,
+    fulfillment: order.customer.fulfillment,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+  };
+}
+
+export async function lookupCustomerOrder(number: string, phone: string) {
+  const normalized = normalizePhone(phone);
+  if (!number.trim() || !normalized || !isValidIndianMobile(normalized)) {
+    return { error: "Add the order number and the mobile number used for the order." };
+  }
+
+  const order = await getOrderByNumber(number.trim().toUpperCase());
+  if (!order || order.customer.phone !== normalized) {
+    return { error: "That order was not found for this mobile number." };
+  }
+
+  return { order: publicOrder(order) };
+}
+
+export async function cancelCustomerOrder(number: string, phone: string) {
+  const lookup = await lookupCustomerOrder(number, phone);
+  if ("error" in lookup) return lookup;
+
+  const existing = await getOrder(lookup.order.id);
+  if (!existing) return { error: "That order was not found for this mobile number." };
+  if (existing.status !== "pending") {
+    return { error: "Only a pending order can be cancelled from the shop." };
+  }
+
+  const updated = await updateOrderStatus(existing.id, "cancelled");
+  if ("error" in updated && updated.error) return updated;
+  if (!("order" in updated) || !updated.order) {
+    return { error: "Could not cancel that order." };
+  }
+  return { order: publicOrder(updated.order) };
 }
 
 async function nextOrderNumber() {
@@ -132,6 +201,11 @@ export async function createOrder(input: {
   customer: unknown;
   request: Request;
 }) {
+  const hours = shopOpenState();
+  if (!hours.open) {
+    return { ok: false as const, error: hours.closedMessage, status: 409 };
+  }
+
   const customer = parseCustomer(input.customer);
   if ("error" in customer) return { ok: false as const, error: customer.error, status: 400 };
 
@@ -182,15 +256,6 @@ export async function createOrder(input: {
   const now = new Date().toISOString();
   const db = await getDb();
 
-  const stockOk = await applyStockChange(orderItems, -1);
-  if (!stockOk) {
-    return {
-      ok: false as const,
-      error: "Stock changed while the order was being saved. Check the bag again.",
-      status: 409,
-    };
-  }
-
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const order: Order = {
       id: crypto.randomUUID(),
@@ -201,7 +266,7 @@ export async function createOrder(input: {
       itemsTotal,
       deliveryFee,
       total: orderTotal(itemsTotal, customer.fulfillment),
-      stockDeducted: true,
+      stockDeducted: false,
       createdAt: now,
       updatedAt: now,
     };
@@ -216,13 +281,11 @@ export async function createOrder(input: {
         "code" in error &&
         error.code === 11000;
       if (!duplicate || attempt === 4) {
-        await applyStockChange(orderItems, 1);
         throw error;
       }
     }
   }
 
-  await applyStockChange(orderItems, 1);
   return { ok: false as const, error: "Could not save the order. Try again.", status: 500 };
 }
 
@@ -241,12 +304,23 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
     return { error: "That status change is not allowed for this order." };
   }
 
+  const alreadyDeducted = orderHoldsStock(existing);
+  let stockDeducted = alreadyDeducted;
+
+  if (status === "confirmed" && !alreadyDeducted) {
+    const stockOk = await applyStockChange(existing.items, -1);
+    if (!stockOk) {
+      return { error: "Not enough stock to confirm this order." };
+    }
+    stockDeducted = true;
+  }
+
   const shouldRestock =
-    existing.stockDeducted && (status === "cancelled" || status === "returned");
+    stockDeducted && (status === "cancelled" || status === "returned");
   const nextOrder: Order = {
     ...existing,
     status,
-    stockDeducted: shouldRestock ? false : existing.stockDeducted,
+    stockDeducted: shouldRestock ? false : stockDeducted,
     updatedAt: new Date().toISOString(),
   };
 

@@ -27,12 +27,15 @@ export function AddToBagButton({
       shadeStock: product.shadeStock,
     });
     setMessage(result.ok ? "Added to bag" : (result.message ?? "Could not add this product."));
+    if (result.ok) {
+      window.setTimeout(() => setMessage(""), 1800);
+    }
   }
 
   return (
     <div className={compact ? "add-bag compact" : "add-bag"}>
       <button className="btn" type="button" onClick={onAdd}>
-        Add to bag
+        {message === "Added to bag" ? "Added" : "Add to bag"}
       </button>
       {message ? <p className="bag-feedback">{message}</p> : null}
     </div>

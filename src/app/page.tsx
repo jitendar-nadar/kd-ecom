@@ -12,6 +12,7 @@ import {
   parseCatalogQuery,
   uniqueBrands,
 } from "@/lib/catalog";
+import { shopOpenState } from "@/lib/hours";
 import { getListedProducts } from "@/lib/products";
 import { shop } from "@/lib/shop";
 
@@ -30,6 +31,7 @@ export default async function Home({
   const products = await getListedProducts();
   const visible = filterListedProducts(products, query);
   const brands = uniqueBrands(products);
+  const hours = shopOpenState();
 
   return (
     <>
@@ -45,6 +47,7 @@ export default async function Home({
                 then send the order on WhatsApp or call {shop.phoneDisplay}.
               </p>
               <ContactButtons />
+              {hours.open ? null : <p className="form-error">{hours.closedMessage}</p>}
             </div>
             <ul className="banner-points">
               <li>Authentic branded products</li>

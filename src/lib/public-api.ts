@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { shopOpenState } from "@/lib/hours";
 import { isInStock, type Product } from "@/lib/products";
 import { categories, shop } from "@/lib/shop";
 
@@ -17,6 +18,7 @@ export function publicOptions() {
 }
 
 export function shopPayload() {
+  const hours = shopOpenState();
   return {
     name: shop.name,
     mark: shop.mark,
@@ -26,6 +28,8 @@ export function shopPayload() {
     phoneTel: shop.phoneTel,
     whatsapp: shop.whatsapp,
     hours: shop.hours,
+    open: hours.open,
+    closedMessage: hours.closedMessage,
     deliveryArea: shop.deliveryArea,
     deliveryFee: shop.deliveryFee,
     categories: [...categories],

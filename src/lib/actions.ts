@@ -237,8 +237,11 @@ export async function updateOrderStatusAction(formData: FormData) {
   const id = asString(formData.get("id"));
   const status = asString(formData.get("status"));
   if (!id || !isOrderStatus(status)) return;
-  await updateOrderStatus(id, status);
+  const result = await updateOrderStatus(id, status);
   refreshOrders(id);
+  if ("error" in result && result.error) {
+    redirect(`/admin/orders/${id}?error=${encodeURIComponent(result.error)}`);
+  }
 }
 
 export async function deleteProductAction(formData: FormData) {

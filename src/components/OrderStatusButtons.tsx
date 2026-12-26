@@ -8,12 +8,16 @@ const actions: Array<{
   label: string;
   confirm?: string;
 }> = [
-  { status: "confirmed", label: "Confirm order" },
+  {
+    status: "confirmed",
+    label: "Confirm order",
+    confirm: "Confirm this order and reduce stock for these items?",
+  },
   { status: "completed", label: "Mark completed" },
   {
     status: "cancelled",
     label: "Cancel order",
-    confirm: "Cancel this order and return the items to stock?",
+    confirm: "Cancel this order? If stock is already held, the items go back to stock.",
   },
   {
     status: "returned",
@@ -25,18 +29,30 @@ const actions: Array<{
 export function OrderStatusButtons({
   id,
   status,
+  stockHeld,
 }: {
   id: string;
   status: OrderStatus;
+  stockHeld: boolean;
 }) {
-  const available = actions.filter((action) => {
-    if (status === "pending") return action.status === "confirmed" || action.status === "cancelled";
-    if (status === "confirmed") {
-      return action.status === "completed" || action.status === "cancelled" || action.status === "returned";
-    }
-    if (status === "completed") return action.status === "returned";
-    return false;
-  });
+  const available = actions
+    .filter((action) => {
+      if (status === "pending") return action.status === "confirmed" || action.status === "cancelled";
+      if (status === "confirmed") {
+        return action.status === "completed" || action.status === "cancelled" || action.status === "returned";
+      }
+      if (status === "completed") return action.status === "returned";
+      return false;
+    })
+    .map((action) => {
+      if (action.status !== "cancelled") return action;
+      return {
+        ...action,
+        confirm: stockHeld
+          ? "Cancel this order and add the items back to stock?"
+          : "Cancel this pending order? Stock has not been reduced yet.",
+      };
+    });
 
   if (available.length === 0) {
     return <p className="lede">This order is closed. The saved details stay here for reference.</p>;

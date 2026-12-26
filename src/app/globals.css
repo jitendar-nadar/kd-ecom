@@ -1158,6 +1158,39 @@ h2 {
   padding-top: 1.5rem;
 }
 
+.order-lookup {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.recent-orders {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-order {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
 .bag-layout {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;

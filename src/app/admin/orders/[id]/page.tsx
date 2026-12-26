@@ -4,16 +4,29 @@ import { notFound, redirect } from "next/navigation";
 import { OrderStatusButtons } from "@/components/OrderStatusButtons";
 import { PageTransition } from "@/components/PageTransition";
 import { isAdmin } from "@/lib/auth";
-import { formatOrderDate, getOrder, orderStatusLabel } from "@/lib/orders";
+import {
+  formatOrderDate,
+  getOrder,
+  orderHoldsStock,
+  orderStatusLabel,
+  orderStockNote,
+} from "@/lib/orders";
 import { formatPrice, shop } from "@/lib/shop";
+
+function firstValue(value?: string | string[]) {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
 
 export default async function AdminOrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string | string[] }>;
 }) {
   if (!(await isAdmin())) redirect("/admin/login");
   const { id } = await params;
+  const error = firstValue((await searchParams).error).trim();
   const order = await getOrder(id);
   if (!order) notFound();
 
@@ -34,6 +47,8 @@ export default async function AdminOrderPage({
             <p className="lede">
               {orderStatusLabel(order.status)} · {formatOrderDate(order.createdAt)}
             </p>
+            <p className="lede">{orderStockNote(order)}</p>
+            {error ? <p className="form-error">{error}</p> : null}
             <ul className="order-item-list">
               {order.items.map((item) => (
                 <li key={`${item.id}-${item.shade}`} className="bag-item">
@@ -83,9 +98,15 @@ export default async function AdminOrderPage({
               {order.customer.note ? <li>{order.customer.note}</li> : null}
             </ul>
             <h2>Update status</h2>
-            <OrderStatusButtons id={order.id} status={order.status} />
+            <OrderStatusButtons
+              id={order.id}
+              status={order.status}
+              stockHeld={orderHoldsStock(order)}
+            />
             <p className="field-help">
-              Cancelling or returning an order adds the items back to stock.
+              Pending orders do not reduce stock. Confirming an order reduces stock.
+              Cancelling or returning an order adds the items back only if stock was
+              already held.
             </p>
           </aside>
         </div>

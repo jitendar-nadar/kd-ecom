@@ -4,11 +4,13 @@ import { PageTransition } from "@/components/PageTransition";
 import { isAdmin } from "@/lib/auth";
 import {
   formatOrderDate,
+  orderHoldsStock,
   orderStatusLabel,
   orderStatuses,
   readOrders,
   type OrderStatus,
 } from "@/lib/orders";
+import { shopOpenState } from "@/lib/hours";
 import { formatPrice } from "@/lib/shop";
 
 function firstValue(value?: string | string[]) {
@@ -35,6 +37,7 @@ export default async function AdminOrdersPage({
   const q = firstValue(params.q).trim();
   const status = firstValue(params.status).trim();
   const orders = await readOrders();
+  const hours = shopOpenState();
   const pendingCount = orders.filter((order) => order.status === "pending").length;
   const returnedCount = orders.filter((order) => order.status === "returned").length;
   const visible = orders.filter((order) => {
@@ -58,7 +61,9 @@ export default async function AdminOrdersPage({
             <h1>Orders</h1>
             <p className="lede">
               Saved WhatsApp orders for later reference, confirmation, and returns.
+              Pending orders do not reduce stock until you confirm them.
             </p>
+            {hours.open ? null : <p className="form-error">{hours.closedMessage}</p>}
           </div>
         </div>
 
@@ -136,6 +141,7 @@ export default async function AdminOrdersPage({
                   <th>Fulfillment</th>
                   <th>Total</th>
                   <th>Status</th>
+                  <th>Stock</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -158,6 +164,9 @@ export default async function AdminOrdersPage({
                       <span className={statusClass(order.status)}>
                         {orderStatusLabel(order.status)}
                       </span>
+                    </td>
+                    <td data-label="Stock">
+                      {orderHoldsStock(order) ? "Held" : "Not held"}
                     </td>
                     <td data-label="Actions">
                       <Link
