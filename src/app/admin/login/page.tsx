@@ -7,8 +7,8 @@ export default function AdminLoginPage() {
       <main className="shell">
         <div className="panel narrow admin-login">
           <p className="kicker">Admin</p>
-          <h1>Sign in to manage products</h1>
-          <p className="lede">Use the shop password to list beauty products for customers.</p>
+          <h1>Sign in to manage the shop</h1>
+          <p className="lede">Use the shop password to manage products and saved orders.</p>
           <LoginForm />
         </div>
       </main>

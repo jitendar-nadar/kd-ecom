@@ -8,6 +8,7 @@ import { shop } from "@/lib/shop";
 export function AdminHeader({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   const onProducts = pathname === "/admin";
+  const onOrders = pathname.startsWith("/admin/orders");
   const onNew = pathname === "/admin/products/new";
 
   return (
@@ -28,6 +29,13 @@ export function AdminHeader({ signedIn }: { signedIn: boolean }) {
               transitionTypes={onProducts ? undefined : ["nav-back"]}
             >
               Products
+            </Link>
+            <Link
+              className={onOrders ? "active" : ""}
+              href="/admin/orders"
+              transitionTypes={onOrders ? undefined : ["nav-forward"]}
+            >
+              Orders
             </Link>
             <Link
               className={onNew ? "active" : ""}

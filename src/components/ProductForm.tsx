@@ -60,12 +60,38 @@ export function ProductForm({ product }: { product?: Product }) {
         </label>
       </div>
       <label>
+        Stock quantity
+        <input
+          name="stock"
+          type="number"
+          min="0"
+          step="1"
+          defaultValue={product?.stock ?? 8}
+          required
+        />
+        <span className="field-help">Used when the product has no shades. Set 0 to show Sold out. If shades are listed, stock comes from each shade line.</span>
+      </label>
+      <label>
+        Shades or variants
+        <textarea
+          name="shades"
+          rows={4}
+          defaultValue={
+            product?.shades
+              .map((shade) => `${shade}: ${product.shadeStock[shade] ?? 0}`)
+              .join("\n") ?? ""
+          }
+          placeholder={"One shade per line, with stock.\nExample: 220 Natural Beige: 2"}
+        />
+        <span className="field-help">Leave blank if the product has no shade. Use Shade: quantity so each shade can sell out on its own.</span>
+      </label>
+      <label>
         Description
         <textarea
           name="description"
           rows={4}
           defaultValue={product?.description}
-          placeholder="Shade, skin type, key ingredients, and how to use it."
+          placeholder="Skin type, key ingredients, and how to use it."
         />
       </label>
       {product?.image ? (

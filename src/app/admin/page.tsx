@@ -5,7 +5,7 @@ import { DeleteProductButton } from "@/components/DeleteProductButton";
 import { PageTransition } from "@/components/PageTransition";
 import { toggleListedAction } from "@/lib/actions";
 import { isAdmin } from "@/lib/auth";
-import { readProducts } from "@/lib/products";
+import { readProducts, stockLabel } from "@/lib/products";
 import { brandInitials, categories, categoryClass, formatPrice } from "@/lib/shop";
 
 function firstValue(value?: string | string[]) {
@@ -30,10 +30,12 @@ export default async function AdminPage({
   const products = await readProducts();
   const listedCount = products.filter((product) => product.listed).length;
   const hiddenCount = products.length - listedCount;
+  const soldOutCount = products.filter((product) => product.stock <= 0).length;
   const visible = products.filter((product) => {
     if (category && product.category !== category) return false;
     if (status === "listed" && !product.listed) return false;
     if (status === "hidden" && product.listed) return false;
+    if (status === "soldout" && product.stock > 0) return false;
     if (!q) return true;
     const haystack = `${product.brand} ${product.name} ${product.category} ${product.size}`.toLowerCase();
     return q
@@ -50,7 +52,9 @@ export default async function AdminPage({
           <div>
             <p className="kicker">Catalog</p>
             <h1>Products</h1>
-            <p className="lede">Manage branded beauty products, prices, photographs, and shop visibility.</p>
+            <p className="lede">
+              Manage branded beauty products, stock, shades, prices, photographs, and shop visibility.
+            </p>
           </div>
           <div className="admin-actions">
             <Link className="btn" href="/admin/products/new" transitionTypes={["nav-forward"]}>
@@ -71,6 +75,10 @@ export default async function AdminPage({
           <article>
             <p>Hidden</p>
             <strong>{hiddenCount}</strong>
+          </article>
+          <article>
+            <p>Sold out</p>
+            <strong>{soldOutCount}</strong>
           </article>
         </div>
 
@@ -101,6 +109,7 @@ export default async function AdminPage({
               <option value="">All products</option>
               <option value="listed">Listed</option>
               <option value="hidden">Hidden</option>
+              <option value="soldout">Sold out</option>
             </select>
           </label>
           <button className="btn" type="submit">
@@ -136,6 +145,7 @@ export default async function AdminPage({
                   <th>Product</th>
                   <th>Category</th>
                   <th>Price</th>
+                  <th>Stock</th>
                   <th>Status</th>
                   <th>Actions</th>
                 </tr>
@@ -158,16 +168,27 @@ export default async function AdminPage({
                           <strong>
                             {product.brand} {product.name}
                           </strong>
-                          <p>{product.size || "Size not set"}</p>
+                          <p>
+                            {product.size || "Size not set"}
+                            {product.shades.length > 0
+                              ? ` · ${product.shades.length} ${product.shades.length === 1 ? "shade" : "shades"}`
+                              : ""}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td data-label="Category">{product.category}</td>
                     <td data-label="Price">{formatPrice(product.price)}</td>
+                    <td data-label="Stock">
+                      {product.stock} · {stockLabel(product)}
+                    </td>
                     <td data-label="Status">
                       <span className={product.listed ? "status-pill live" : "status-pill"}>
                         {product.listed ? "Listed" : "Hidden"}
                       </span>
+                      {product.stock <= 0 ? (
+                        <span className="status-pill out">Sold out</span>
+                      ) : null}
                     </td>
                     <td data-label="Actions">
                       <div className="admin-item-actions">

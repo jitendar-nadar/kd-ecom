@@ -1,18 +1,5 @@
 [
   {
-    "id": "e910eb32-4566-447a-8abd-6f32c146b276",
-    "name": "Paradise Body Spray",
-    "brand": "Fogg",
-    "description": "Fresh body spray for everyday wear.",
-    "category": "Fragrance",
-    "size": "120 ml",
-    "price": 225,
-    "listed": true,
-    "image": "/uploads/e910eb32-4566-447a-8abd-6f32c146b276.jpg",
-    "createdAt": "2026-12-23T07:12:40.012Z",
-    "updatedAt": "2026-12-23T07:12:40.012Z"
-  },
-  {
     "id": "f584e938-179d-4fb5-b519-94ce9232236d",
     "name": "Green Tea Alcohol-Free Toner",
     "brand": "Plum",
@@ -20,10 +7,29 @@
     "category": "Skincare",
     "size": "200 ml",
     "price": 390,
-    "listed": true,
+    "stock": 5,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/f584e938-179d-4fb5-b519-94ce9232236d.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:35.675Z",
-    "updatedAt": "2026-12-23T07:12:35.675Z"
+    "updatedAt": "2026-12-26T08:37:00.643Z"
+  },
+  {
+    "id": "e910eb32-4566-447a-8abd-6f32c146b276",
+    "name": "Paradise Body Spray",
+    "brand": "Fogg",
+    "description": "Fresh body spray for everyday wear.",
+    "category": "Fragrance",
+    "size": "120 ml",
+    "price": 225,
+    "stock": 10,
+    "shades": [],
+    "shadeStock": {},
+    "image": "/uploads/e910eb32-4566-447a-8abd-6f32c146b276.jpg",
+    "listed": true,
+    "createdAt": "2026-12-23T07:12:40.012Z",
+    "updatedAt": "2026-12-26T08:32:21.125Z"
   },
   {
     "id": "8b327e40-a31f-4f7f-8291-a381c443b5e2",
@@ -33,8 +39,21 @@
     "category": "Makeup",
     "size": "5 ml",
     "price": 499,
-    "listed": true,
+    "stock": 6,
+    "shades": [
+      "Nude Pink",
+      "Cherry Red",
+      "Berry Wine",
+      "Coral Crush"
+    ],
+    "shadeStock": {
+      "Nude Pink": 2,
+      "Cherry Red": 2,
+      "Berry Wine": 1,
+      "Coral Crush": 1
+    },
     "image": "/uploads/8b327e40-a31f-4f7f-8291-a381c443b5e2.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:31.750Z",
     "updatedAt": "2026-12-23T07:12:31.750Z"
   },
@@ -46,8 +65,11 @@
     "category": "Body care",
     "size": "100 ml",
     "price": 199,
-    "listed": true,
+    "stock": 12,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/9810199a-29a6-430e-b499-3c87b7dd2430.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:27.854Z",
     "updatedAt": "2026-12-23T07:12:27.854Z"
   },
@@ -59,8 +81,11 @@
     "category": "Haircare",
     "size": "180 ml",
     "price": 175,
-    "listed": true,
+    "stock": 9,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/4f8be43e-6632-4e4a-9408-51494f0eb018.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:23.162Z",
     "updatedAt": "2026-12-23T07:12:23.162Z"
   },
@@ -72,8 +97,11 @@
     "category": "Haircare",
     "size": "100 ml",
     "price": 549,
-    "listed": true,
+    "stock": 5,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/ee33fb0c-eaf4-48a6-a19e-0028923b8512.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:11.179Z",
     "updatedAt": "2026-12-23T07:12:11.179Z"
   },
@@ -85,8 +113,11 @@
     "category": "Skincare",
     "size": "100 ml",
     "price": 160,
-    "listed": true,
+    "stock": 8,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/81ac400c-d9fb-456f-adba-c3abe6e172b1.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:05.702Z",
     "updatedAt": "2026-12-23T07:12:05.702Z"
   },
@@ -98,8 +129,11 @@
     "category": "Skincare",
     "size": "73 g",
     "price": 199,
-    "listed": true,
+    "stock": 4,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/6b706674-1889-464e-902d-24117cc37f5c.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:12:00.658Z",
     "updatedAt": "2026-12-23T07:12:00.658Z"
   },
@@ -111,8 +145,11 @@
     "category": "Haircare",
     "size": "150 ml",
     "price": 399,
-    "listed": true,
+    "stock": 3,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/28ddc11f-7766-496b-a96d-64f4444a44a5.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:55.046Z",
     "updatedAt": "2026-12-23T07:11:55.046Z"
   },
@@ -124,8 +161,11 @@
     "category": "Skincare",
     "size": "100 ml",
     "price": 249,
-    "listed": true,
+    "stock": 11,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/91642290-6c65-4e51-bca0-9ce9128249d4.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:48.054Z",
     "updatedAt": "2026-12-23T07:11:48.054Z"
   },
@@ -137,8 +177,15 @@
     "category": "Makeup",
     "size": "0.35 g",
     "price": 249,
-    "listed": true,
+    "stock": 8,
+    "shades": [
+      "Black"
+    ],
+    "shadeStock": {
+      "Black": 8
+    },
     "image": "/uploads/5769b159-7d23-4aff-bda5-59ab953ea643.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:42.350Z",
     "updatedAt": "2026-12-23T07:11:42.350Z"
   },
@@ -146,12 +193,27 @@
     "id": "27aad359-35bd-45fa-b6e3-8e8865865559",
     "name": "Fit Me Matte + Poreless Foundation",
     "brand": "Maybelline",
-    "description": "Matte foundation for normal to oily skin. Ask for the shade.",
+    "description": "Matte foundation for normal to oily skin. Choose a shade before you buy.",
     "category": "Makeup",
     "size": "30 ml",
     "price": 549,
-    "listed": true,
+    "stock": 5,
+    "shades": [
+      "110 Porcelain",
+      "128 Warm Nude",
+      "220 Natural Beige",
+      "310 Sun Beige",
+      "332 Golden Caramel"
+    ],
+    "shadeStock": {
+      "110 Porcelain": 1,
+      "128 Warm Nude": 1,
+      "220 Natural Beige": 2,
+      "310 Sun Beige": 1,
+      "332 Golden Caramel": 0
+    },
     "image": "/uploads/27aad359-35bd-45fa-b6e3-8e8865865559.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:36.715Z",
     "updatedAt": "2026-12-23T07:11:36.715Z"
   },
@@ -163,8 +225,15 @@
     "category": "Makeup",
     "size": "0.35 g",
     "price": 225,
-    "listed": true,
+    "stock": 0,
+    "shades": [
+      "Black"
+    ],
+    "shadeStock": {
+      "Black": 0
+    },
     "image": "/uploads/4b8a39da-8516-47dc-a760-f47321174beb.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:29.173Z",
     "updatedAt": "2026-12-23T07:11:29.173Z"
   },
@@ -176,8 +245,11 @@
     "category": "Skincare",
     "size": "60 ml",
     "price": 199,
-    "listed": true,
+    "stock": 2,
+    "shades": [],
+    "shadeStock": {},
     "image": "/uploads/af5b6849-85ae-40ae-9f9a-2712b1fbc876.jpg",
+    "listed": true,
     "createdAt": "2026-12-23T07:11:22.215Z",
     "updatedAt": "2026-12-23T07:11:22.215Z"
   }

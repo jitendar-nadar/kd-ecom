@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { ContactButtons } from "@/components/ContactButtons";
-import type { Product } from "@/lib/products";
+import { stockLabel, type Product } from "@/lib/products";
 import { brandInitials, categoryClass, formatPrice } from "@/lib/shop";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -28,6 +28,7 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
           <span className="product-chip">{product.category}</span>
+          {product.stock <= 0 ? <span className="product-chip sold-out">Sold out</span> : null}
         </Link>
       </ViewTransition>
       <div className="product-body">
@@ -41,6 +42,9 @@ export function ProductCard({ product }: { product: Product }) {
           {product.size ? product.size : product.category}
         </p>
         <p className="price-line">{formatPrice(product.price)}</p>
+        <p className={product.stock > 0 ? "stock-line" : "stock-line out"}>
+          {stockLabel(product)}
+        </p>
         <ContactButtons product={product} compact />
       </div>
     </article>

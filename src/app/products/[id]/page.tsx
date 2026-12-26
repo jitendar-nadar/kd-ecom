@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
-import { ContactButtons } from "@/components/ContactButtons";
 import { PageTransition } from "@/components/PageTransition";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductOrder } from "@/components/ProductOrder";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { ProductCard } from "@/components/ProductCard";
 import { catalogHref, parseCatalogQuery, similarProducts } from "@/lib/catalog";
-import { getListedProducts, getProduct } from "@/lib/products";
+import { getListedProducts, getProduct, stockLabel } from "@/lib/products";
 import { brandInitials, categoryClass, formatPrice, shop } from "@/lib/shop";
 
 export default async function ProductPage({
@@ -64,6 +64,9 @@ export default async function ProductPage({
               <p className="product-brand">{product.brand}</p>
               <h1>{product.name}</h1>
               <p className="price-line large">{formatPrice(product.price)}</p>
+              <p className={product.stock > 0 ? "stock-line" : "stock-line out"}>
+                {stockLabel(product)}
+              </p>
               {product.description ? <p className="lede">{product.description}</p> : null}
               <ul className="spec-list">
                 <li>
@@ -75,14 +78,28 @@ export default async function ProductPage({
                   </li>
                 ) : null}
                 <li>
+                  <strong>Stock</strong> {stockLabel(product)}
+                </li>
+                {product.shades.length > 0 ? (
+                  <li>
+                    <strong>Shades</strong> Choose one before adding to the bag
+                  </li>
+                ) : null}
+                <li>
                   <strong>Pickup</strong> {shop.place}
+                </li>
+                <li>
+                  <strong>Hours</strong> {shop.hours}
+                </li>
+                <li>
+                  <strong>Delivery</strong> {shop.deliveryArea}
                 </li>
               </ul>
               <p className="lede">
-                Message or call {shop.phoneDisplay} to confirm the product, the price, and
-                pickup.
+                Add the product to your bag, then send your name, phone, and pickup or
+                delivery note on WhatsApp. You can also call {shop.phoneDisplay}.
               </p>
-              <ContactButtons product={product} />
+              <ProductOrder product={product} />
             </div>
           </div>
           {related.length > 0 ? (

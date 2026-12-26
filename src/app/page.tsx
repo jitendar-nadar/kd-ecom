@@ -41,15 +41,15 @@ export default async function Home({
               <p className="kicker">{shop.place}</p>
               <h1>Branded beauty products and cosmetics</h1>
               <p className="lede">
-                Shop listed products from trusted brands. Confirm your order on
-                WhatsApp or call {shop.phoneDisplay}.
+                Shop listed products from trusted brands. Add them to your bag,
+                then send the order on WhatsApp or call {shop.phoneDisplay}.
               </p>
               <ContactButtons />
             </div>
             <ul className="banner-points">
               <li>Authentic branded products</li>
               <li>Pickup in Valliyur</li>
-              <li>Order by WhatsApp or phone</li>
+              <li>Delivery in {shop.deliveryArea} · {shop.hours}</li>
             </ul>
           </section>
 

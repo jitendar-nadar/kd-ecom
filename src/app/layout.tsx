@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
+import { BagProvider } from "@/components/BagProvider";
 import "./globals.css";
 
 const sans = Outfit({
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${sans.variable} ${display.variable}`}>
-      <body>{children}</body>
+      <body>
+        <BagProvider>{children}</BagProvider>
+      </body>
     </html>
   );
 }

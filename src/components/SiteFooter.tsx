@@ -12,6 +12,7 @@ export function SiteFooter() {
         <div>
           <p className="footer-title">Shop</p>
           <Link href="/">All products</Link>
+          <Link href="/bag">Bag</Link>
           {categories.slice(0, 4).map((item) => (
             <Link key={item} href={`/?category=${encodeURIComponent(item)}`}>
               {item}
@@ -24,7 +25,9 @@ export function SiteFooter() {
           <a href={`https://wa.me/${shop.whatsapp}`} target="_blank" rel="noreferrer">
             WhatsApp
           </a>
-          <p>Confirm the product, price, and pickup by message or call.</p>
+          <p>
+            Pickup in {shop.place}. Delivery in {shop.deliveryArea}. Hours: {shop.hours}.
+          </p>
         </div>
       </div>
       <div className="footer-base">

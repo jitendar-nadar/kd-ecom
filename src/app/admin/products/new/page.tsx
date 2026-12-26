@@ -22,7 +22,7 @@ export default async function NewProductPage() {
             <p className="kicker">Catalog</p>
             <h1>Add a product</h1>
             <p className="lede">
-              Save the beauty product, then list it so customers can WhatsApp or call to buy.
+              Save the beauty product with stock and shades, then list it so customers can add it to the bag.
             </p>
             <ProductForm />
           </div>
@@ -30,7 +30,9 @@ export default async function NewProductPage() {
             <h2>Before you save</h2>
             <ul>
               <li>Listed products appear in the customer shop.</li>
-              <li>Customers order on WhatsApp or by calling the shop.</li>
+              <li>Stock quantity controls In stock, Only N left, and Sold out.</li>
+              <li>Add makeup shades as Shade: quantity so each shade has its own stock.</li>
+              <li>Customers send name, phone, and pickup or delivery note on WhatsApp.</li>
               <li>Add a clear photograph so the listing looks complete.</li>
               <li>Use Back to products if you want to leave without saving.</li>
             </ul>

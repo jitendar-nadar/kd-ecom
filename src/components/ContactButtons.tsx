@@ -1,9 +1,6 @@
-import {
-  enquiryMessage,
-  saleMessage,
-  shop,
-  whatsappHref,
-} from "@/lib/shop";
+import Link from "next/link";
+import { AddToBagButton } from "@/components/AddToBagButton";
+import { enquiryMessage, shop, whatsappHref } from "@/lib/shop";
 import type { Product } from "@/lib/products";
 
 export function ContactButtons({
@@ -13,21 +10,47 @@ export function ContactButtons({
   product?: Product;
   compact?: boolean;
 }) {
-  const href = product
-    ? whatsappHref(
-        product.price != null
-          ? saleMessage(product.brand, product.name, product.price)
-          : enquiryMessage(product.brand, product.name),
-      )
-    : whatsappHref(
-        `Hello ${shop.name}, I would like to ask about branded beauty products and cosmetics.`,
-      );
+  if (!product) {
+    return (
+      <div className={compact ? "contact-row compact" : "contact-row"}>
+        <a
+          className="btn whatsapp"
+          href={whatsappHref(
+            `Hello ${shop.name}, I would like to ask about branded beauty products and cosmetics.`,
+          )}
+          target="_blank"
+          rel="noreferrer"
+        >
+          WhatsApp
+        </a>
+        <a className="btn ghost" href={`tel:${shop.phoneTel}`}>
+          {compact ? "Call" : `Call ${shop.phoneDisplay}`}
+        </a>
+      </div>
+    );
+  }
+
+  const soldOut = product.stock <= 0;
+  const needsShade = product.shades.length > 0;
 
   return (
     <div className={compact ? "contact-row compact" : "contact-row"}>
-      <a className="btn whatsapp" href={href} target="_blank" rel="noreferrer">
-        {product ? "Buy on WhatsApp" : "WhatsApp"}
-      </a>
+      {soldOut ? (
+        <a
+          className="btn whatsapp"
+          href={whatsappHref(enquiryMessage(product.brand, product.name))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Ask on WhatsApp
+        </a>
+      ) : needsShade ? (
+        <Link className="btn" href={`/products/${product.id}`}>
+          Choose shade
+        </Link>
+      ) : (
+        <AddToBagButton product={product} compact={compact} />
+      )}
       <a className="btn ghost" href={`tel:${shop.phoneTel}`}>
         {compact ? "Call" : `Call ${shop.phoneDisplay}`}
       </a>

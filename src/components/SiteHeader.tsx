@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BagLink } from "@/components/BagLink";
 import { catalogHref, type CatalogQuery } from "@/lib/catalog";
 import { categories, shop } from "@/lib/shop";
 
@@ -74,6 +75,7 @@ export function SiteHeader({
                 <a className="header-call" href={`tel:${shop.phoneTel}`}>
                   Call
                 </a>
+                <BagLink />
                 <a
                   className="header-whatsapp"
                   href={`https://wa.me/${shop.whatsapp}`}

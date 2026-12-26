@@ -1,7 +1,5 @@
 "use server";
 
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -10,31 +8,36 @@ import {
   passwordMatches,
   setAdminSession,
 } from "@/lib/auth";
+import { deleteProductImage, saveProductImage } from "@/lib/images";
 import {
+  deleteProduct,
   getProduct,
-  readProducts,
-  writeProducts,
+  insertProduct,
+  replaceProduct,
   type Product,
 } from "@/lib/products";
+import { isOrderStatus, updateOrderStatus } from "@/lib/orders";
 import { categories, type Category } from "@/lib/shop";
 
 export type ActionState = {
   error?: string;
 };
 
-const allowedTypes: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
-
 function refreshShop(id?: string) {
   revalidatePath("/");
   revalidatePath("/admin");
+  revalidatePath("/admin/orders");
   if (id) {
     revalidatePath(`/products/${id}`);
     revalidatePath(`/admin/products/${id}`);
   }
+}
+
+function refreshOrders(id?: string) {
+  revalidatePath("/");
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders");
+  if (id) revalidatePath(`/admin/orders/${id}`);
 }
 
 async function requireAdmin() {
@@ -54,6 +57,31 @@ function parsePrice(value: string) {
   return Math.round(amount);
 }
 
+function parseStock(value: string) {
+  if (!value) return 0;
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  return Math.round(amount);
+}
+
+function parseShadeLines(value: string, fallbackStock: number) {
+  const shades: string[] = [];
+  const shadeStock: Record<string, number> = {};
+
+  for (const line of value.split(/\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const match = trimmed.match(/^(.*?)\s*:\s*(\d+)\s*$/);
+    const name = (match?.[1] ?? trimmed).trim();
+    if (!name || shades.includes(name)) continue;
+    const quantity = match ? Number(match[2]) : fallbackStock;
+    shades.push(name);
+    shadeStock[name] = Number.isFinite(quantity) && quantity >= 0 ? Math.round(quantity) : 0;
+  }
+
+  return { shades, shadeStock };
+}
+
 function parseCategory(value: string): Category {
   return (categories as readonly string[]).includes(value)
     ? (value as Category)
@@ -61,30 +89,11 @@ function parseCategory(value: string): Category {
 }
 
 async function saveImage(file: File, id: string) {
-  const extension = allowedTypes[file.type];
-  if (!extension) {
-    throw new Error("Use a JPG, PNG, or WebP photograph.");
-  }
-  if (file.size > 4.5 * 1024 * 1024) {
-    throw new Error("Keep the photograph under 4.5 MB.");
-  }
-
-  const uploads = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploads, { recursive: true });
-  const filename = `${id}.${extension}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(uploads, filename), buffer);
-  return `/uploads/${filename}`;
+  return saveProductImage(id, file);
 }
 
-async function removeImage(image: string | null) {
-  if (!image?.startsWith("/uploads/")) return;
-  const file = path.join(process.cwd(), "public", image);
-  try {
-    await unlink(file);
-  } catch {
-    // The listing can still be removed if the file is already gone.
-  }
+async function removeImage(id: string) {
+  await deleteProductImage(id);
 }
 
 function readProductFields(formData: FormData) {
@@ -94,11 +103,20 @@ function readProductFields(formData: FormData) {
   const category = parseCategory(asString(formData.get("category")));
   const size = asString(formData.get("size"));
   const price = parsePrice(asString(formData.get("price")));
+  const stock = parseStock(asString(formData.get("stock")));
   const listed = formData.get("listed") === "on";
 
   if (brand.length < 2) return { error: "Add the brand name." };
   if (name.length < 2) return { error: "Add a product name." };
   if (price === null) return { error: "Add a sale price." };
+  if (stock === null) return { error: "Add a stock quantity of 0 or more." };
+
+  const parsedShades = parseShadeLines(asString(formData.get("shades")), stock);
+  const shadeStock = parsedShades.shadeStock;
+  const nextStock =
+    parsedShades.shades.length > 0
+      ? Object.values(shadeStock).reduce((sum, quantity) => sum + quantity, 0)
+      : stock;
 
   return {
     name,
@@ -107,6 +125,9 @@ function readProductFields(formData: FormData) {
     category,
     size,
     price,
+    stock: nextStock,
+    shades: parsedShades.shades,
+    shadeStock,
     listed,
   };
 }
@@ -160,9 +181,7 @@ export async function createProductAction(
     updatedAt: now,
   };
 
-  const products = await readProducts();
-  products.unshift(product);
-  await writeProducts(products);
+  await insertProduct(product);
   refreshShop(id);
   redirect("/admin");
 }
@@ -184,25 +203,18 @@ export async function updateProductAction(
 
   try {
     if (imageFile instanceof File && imageFile.size > 0) {
-      await removeImage(existing.image);
       image = await saveImage(imageFile, id);
     }
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not save the photograph." };
   }
 
-  const products = await readProducts();
-  const next = products.map((product) =>
-    product.id === id
-      ? {
-          ...product,
-          ...fields,
-          image,
-          updatedAt: new Date().toISOString(),
-        }
-      : product,
-  );
-  await writeProducts(next);
+  await replaceProduct({
+    ...existing,
+    ...fields,
+    image,
+    updatedAt: new Date().toISOString(),
+  });
   refreshShop(id);
   redirect("/admin");
 }
@@ -210,24 +222,32 @@ export async function updateProductAction(
 export async function toggleListedAction(formData: FormData) {
   await requireAdmin();
   const id = asString(formData.get("id"));
-  const products = await readProducts();
-  const next = products.map((product) =>
-    product.id === id
-      ? { ...product, listed: !product.listed, updatedAt: new Date().toISOString() }
-      : product,
-  );
-  await writeProducts(next);
+  const existing = await getProduct(id);
+  if (!existing) return;
+  await replaceProduct({
+    ...existing,
+    listed: !existing.listed,
+    updatedAt: new Date().toISOString(),
+  });
   refreshShop(id);
+}
+
+export async function updateOrderStatusAction(formData: FormData) {
+  await requireAdmin();
+  const id = asString(formData.get("id"));
+  const status = asString(formData.get("status"));
+  if (!id || !isOrderStatus(status)) return;
+  await updateOrderStatus(id, status);
+  refreshOrders(id);
 }
 
 export async function deleteProductAction(formData: FormData) {
   await requireAdmin();
   const id = asString(formData.get("id"));
-  const products = await readProducts();
-  const existing = products.find((product) => product.id === id);
+  const existing = await getProduct(id);
   if (!existing) return;
-  await removeImage(existing.image);
-  await writeProducts(products.filter((product) => product.id !== id));
+  await removeImage(id);
+  await deleteProduct(id);
   refreshShop(id);
   redirect("/admin");
 }
