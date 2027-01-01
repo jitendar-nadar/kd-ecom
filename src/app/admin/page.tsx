@@ -180,7 +180,7 @@ export default async function AdminPage({
                     <td data-label="Category">{product.category}</td>
                     <td data-label="Price">{formatPrice(product.price)}</td>
                     <td data-label="Stock">
-                      {product.stock} · {stockLabel(product)}
+                      {stockLabel(product)}
                     </td>
                     <td data-label="Status">
                       <span className={product.listed ? "status-pill live" : "status-pill"}>

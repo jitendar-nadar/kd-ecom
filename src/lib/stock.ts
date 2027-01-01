@@ -21,5 +21,5 @@ export function shadeStockLabel(
   const quantity = shadeQuantity(product, shade);
   if (quantity <= 0) return "Sold out";
   if (quantity <= 3) return `Only ${quantity} left`;
-  return "In stock";
+  return `In stock · ${quantity}`;
 }

@@ -30,7 +30,7 @@ export default async function NewProductPage() {
             <h2>Before you save</h2>
             <ul>
               <li>Listed products appear in the customer shop.</li>
-              <li>Stock quantity controls In stock, Only N left, and Sold out.</li>
+              <li>Stock quantity is shown with In stock, Only N left, and Sold out.</li>
               <li>Add makeup shades as Shade: quantity so each shade has its own stock.</li>
               <li>Customers send name, phone, and pickup or delivery note on WhatsApp.</li>
               <li>Add a clear photograph so the listing looks complete.</li>

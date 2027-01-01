@@ -99,7 +99,7 @@ export function isInStock(product: Pick<Product, "stock">) {
 export function stockLabel(product: Pick<Product, "stock">) {
   if (product.stock <= 0) return "Sold out";
   if (product.stock <= 3) return `Only ${product.stock} left`;
-  return "In stock";
+  return `In stock · ${product.stock}`;
 }
 
 function fromDoc(doc: Partial<Product> & Pick<Product, "id">) {

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PageTransition } from "@/components/PageTransition";
 import { ProductForm } from "@/components/ProductForm";
 import { isAdmin } from "@/lib/auth";
-import { getProduct } from "@/lib/products";
+import { getProduct, stockLabel } from "@/lib/products";
 
 export default async function EditProductPage({
   params,
@@ -42,8 +42,7 @@ export default async function EditProductPage({
                 {product.listed ? "listed for customers" : "hidden from the shop"}.
               </li>
               <li>
-                Stock is {product.stock}. The shop shows{" "}
-                {product.stock <= 0 ? "Sold out" : product.stock <= 3 ? `Only ${product.stock} left` : "In stock"}.
+                Stock is {product.stock}. The shop shows {stockLabel(product)}.
               </li>
               <li>
                 {product.shades.length > 0

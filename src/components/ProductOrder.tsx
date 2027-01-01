@@ -98,7 +98,11 @@ export function ProductOrder({ product }: { product: Product }) {
                   }}
                 >
                   {option}
-                  {optionStock <= 0 ? " · Sold out" : optionStock <= 3 ? ` · ${optionStock} left` : ""}
+                  {optionStock <= 0
+                    ? " · Sold out"
+                    : optionStock <= 3
+                      ? ` · ${optionStock} left`
+                      : ` · ${optionStock}`}
                 </button>
               );
             })}
